@@ -10,6 +10,8 @@ export type AuthActionState = {
   message?: string;
 };
 
+export type OAuthProvider = "google" | "github";
+
 function getField(formData: FormData, name: string): string {
   const value = formData.get(name);
   return typeof value === "string" ? value.trim() : "";
@@ -18,6 +20,46 @@ function getField(formData: FormData, name: string): string {
 function getSafeRedirectPath(formData: FormData): string {
   const next = getField(formData, "next");
   return next.startsWith("/") ? next : "/";
+}
+
+export async function signInWithOAuth(
+  _previousState: AuthActionState,
+  formData: FormData,
+): Promise<AuthActionState> {
+  const provider = getField(formData, "provider") as OAuthProvider;
+  const nextPath = getSafeRedirectPath(formData);
+
+  if (provider !== "google" && provider !== "github") {
+    return { error: "That sign-in provider is not available." };
+  }
+
+  let oauthUrl: string;
+
+  try {
+    const requestHeaders = await headers();
+    const origin =
+      requestHeaders.get("origin") ??
+      `${requestHeaders.get("x-forwarded-proto") ?? "http"}://${requestHeaders.get("host") ?? "localhost:3000"}`;
+    const supabase = await createClient();
+    const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo },
+    });
+
+    if (error || !data.url) {
+      return { error: error?.message ?? "Unable to start social sign-in." };
+    }
+
+    oauthUrl = data.url;
+  } catch {
+    return {
+      error: "Social sign-in is not configured for this provider yet.",
+    };
+  }
+
+  redirect(oauthUrl);
 }
 
 export async function authenticate(

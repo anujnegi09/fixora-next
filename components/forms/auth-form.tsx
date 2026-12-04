@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 
 import {
   authenticate,
+  signInWithOAuth,
   type AuthActionState,
 } from "@/app/(public)/login/actions";
 
@@ -19,11 +20,17 @@ export function AuthForm({ next }: AuthFormProps) {
     authenticate,
     initialState,
   );
+  const [oauthState, oauthAction, oauthPending] = useActionState(
+    signInWithOAuth,
+    initialState,
+  );
 
   const isSignup = mode === "signup";
+  const error = state.error ?? oauthState.error;
 
   return (
-    <form action={formAction} className="space-y-5">
+    <div className="space-y-5">
+      <form action={formAction} className="space-y-5">
       <input name="mode" type="hidden" value={mode} />
       <input name="next" type="hidden" value={next} />
 
@@ -92,6 +99,39 @@ export function AuthForm({ next }: AuthFormProps) {
       >
         {pending ? "Please wait…" : isSignup ? "Create account" : "Sign in"}
       </button>
-    </form>
+
+      </form>
+
+      <div className="relative py-1">
+        <div className="absolute inset-0 flex items-center" aria-hidden="true">
+          <div className="w-full border-t border-zinc-200" />
+        </div>
+        <div className="relative flex justify-center">
+          <span className="bg-white px-3 text-xs text-zinc-500">or continue with</span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        {(["google", "github"] as const).map((provider) => (
+          <form action={oauthAction} key={provider}>
+            <input name="next" type="hidden" value={next} />
+            <input name="provider" type="hidden" value={provider} />
+            <button
+              className="h-11 w-full rounded-lg border border-zinc-300 px-3 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={oauthPending || pending}
+              type="submit"
+            >
+              {oauthPending ? "Please wait…" : provider === "google" ? "Google" : "GitHub"}
+            </button>
+          </form>
+        ))}
+      </div>
+
+      {error ? (
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
