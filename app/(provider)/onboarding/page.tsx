@@ -14,7 +14,7 @@ export default async function ProviderOnboardingPage() {
   const { data } = await supabase.auth.getUser();
 
   if (!data.user) {
-    redirect("/login?next=/onboarding");
+    redirect("/?auth=login&next=/onboarding");
   }
 
   return (

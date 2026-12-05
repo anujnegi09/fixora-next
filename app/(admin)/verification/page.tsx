@@ -14,7 +14,7 @@ export default async function ProviderVerificationPage() {
   const { data: userData } = await supabase.auth.getUser();
 
   if (!userData.user) {
-    redirect("/login?next=/verification");
+    redirect("/?auth=login&next=/verification");
   }
 
   const { data: profile } = await supabase

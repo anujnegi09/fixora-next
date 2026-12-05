@@ -14,7 +14,7 @@ export default async function ProviderServicesPage() {
   const { data } = await supabase.auth.getUser();
 
   if (!data.user) {
-    redirect("/login?next=/provider/services");
+    redirect("/?auth=login&next=/provider/services");
   }
 
   return (

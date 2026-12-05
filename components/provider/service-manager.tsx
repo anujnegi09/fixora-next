@@ -72,7 +72,7 @@ export function ServiceManager() {
 
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-      <form onSubmit={createService} className="space-y-4 rounded-[28px] border border-[#dce4da] bg-white p-6 shadow-[0_20px_50px_rgba(23,63,52,0.08)]">
+      <form onSubmit={createService} className="space-y-4 rounded-3xl border border-[#dce4da] bg-white p-6 shadow-[0_20px_50px_rgba(23,63,52,0.08)]">
         <h2 className="text-2xl font-black">Create a service</h2>
         <p className="text-sm leading-6 text-[#6c8179]">New services start as drafts and remain private until you publish them.</p>
         <select value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} className="w-full rounded-xl border border-[#cbd8cc] bg-[#f8f6f0] px-3 py-3 text-sm outline-none"><option>Plumbing</option><option>Electrical</option><option>Cleaning</option><option>Appliance care</option><option>Beauty & wellness</option></select>

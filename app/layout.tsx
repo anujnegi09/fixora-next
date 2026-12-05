@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AuthModalProvider } from "@/components/auth/auth-modal";
+import { Footer } from "@/components/footer/footer";
+import { Navbar } from "@/components/navbar/navbar";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,7 +26,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-screen flex flex-col">
+        <AuthModalProvider>
+          <Navbar />
+          <div className="flex-1">{children}</div>
+          <Footer />
+        </AuthModalProvider>
+      </body>
     </html>
   );
 }
