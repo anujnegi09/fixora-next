@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
+
+import { createClient } from "@/lib/supabase/browser";
 
 const categories = [
   { name: "Home repair", detail: "Plumbing, electrical & more", icon: "⌁", tone: "bg-[#e8f0df]" },
@@ -24,10 +26,31 @@ function ArrowUpRight() {
 export function HomePage() {
   const pageRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
+  const [userEmail, setUserEmail] = useState<string | null>(null);
   const visibleServices = useMemo(
     () => services.filter((service) => `${service.category} ${service.title}`.toLowerCase().includes(search.toLowerCase())),
     [search],
   );
+
+  useEffect(() => {
+    const supabase = createClient();
+    let active = true;
+
+    void supabase.auth.getUser().then(({ data }) => {
+      if (active) {
+        setUserEmail(data.user?.email ?? null);
+      }
+    });
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user.email ?? null);
+    });
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const context = gsap.context(() => {
@@ -70,8 +93,8 @@ export function HomePage() {
           <a href="#how-it-works" className="transition hover:text-[#173f34]">How it works</a>
           <a href="#why-fixora" className="transition hover:text-[#173f34]">Why Fixora</a>
         </nav>
-        <Link href="/login" className="rounded-full border border-[#b7c8bc] px-5 py-2.5 text-sm font-bold transition hover:border-[#173f34] hover:bg-[#173f34] hover:text-white">
-          Sign in
+        <Link href={userEmail ? "/dashboard" : "/login"} className="rounded-full border border-[#b7c8bc] px-5 py-2.5 text-sm font-bold transition hover:border-[#173f34] hover:bg-[#173f34] hover:text-white">
+          {userEmail ? "Profile" : "Sign in"}
         </Link>
       </header>
 
