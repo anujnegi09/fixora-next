@@ -41,7 +41,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     const params = new URLSearchParams(window.location.search);
 
     if (params.get("auth") === "login") {
-      startTransition(() => openAuthModal(params.get("next")));
+      startTransition(() => openAuthModal(params.get("next") ?? undefined));
       window.history.replaceState({}, "", window.location.pathname);
     }
   }, []);
@@ -65,13 +65,13 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     <AuthModalContext.Provider value={{ openAuthModal }}>
       {children}
       {isOpen ? (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#173f34]/55 px-4 py-6 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeAuthModal(); }}>
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-[#173f34]/55 px-4 py-6 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeAuthModal(); }}>
           <section aria-labelledby="auth-modal-title" aria-modal="true" className="relative max-h-[calc(100vh-3rem)] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8" role="dialog">
-            <button aria-label="Close authentication dialog" className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full text-2xl text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-950" onClick={closeAuthModal} type="button">×</button>
+            <button aria-label="Close authentication dialog" className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full text-2xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-950" onClick={closeAuthModal} type="button">×</button>
             <div className="mb-8 pr-10">
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">Fixora Dehradun</p>
-              <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-950" id="auth-modal-title">Welcome to Fixora</h1>
-              <p className="mt-2 text-sm leading-6 text-zinc-600">Find trusted local services or start offering your own.</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#0f766e]">Fixora Dehradun</p>
+              <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950" id="auth-modal-title">Welcome to Fixora</h1>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Find trusted local services or start offering your own.</p>
             </div>
             <AuthForm next={next} />
           </section>

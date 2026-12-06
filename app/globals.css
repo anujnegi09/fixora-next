@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8f6f0;
-  --foreground: #173f34;
+  --background: #ffffff;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -17,6 +17,13 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.bg-\[\#f8f6f0\] { background-color: #ffffff !important; }
+.bg-\[\#f1eadc\] { background-color: #f8fafc !important; }
+.bg-\[\#e4eddc\], .bg-\[\#e6eee1\], .bg-\[\#e8f0df\] { background-color: #f0fdfa !important; }
+.bg-\[\#f9e5cf\] { background-color: #fff7ed !important; }
+.bg-\[\#f2e5bd\] { background-color: #fffbeb !important; }
+.bg-\[\#eadff0\] { background-color: #f5f3ff !important; }
 
 * {
   box-sizing: border-box;

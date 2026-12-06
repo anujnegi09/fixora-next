@@ -106,7 +106,7 @@ export function HomePage() {
           </div>
         </section>
 
-        <section id="services" className="bg-[#173f34] px-6 py-20 text-[#f8f6f0] lg:px-10 lg:py-24">
+        <section id="services" className="bg-white px-6 py-20 text-slate-950 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-bold uppercase tracking-[0.2em] text-[#f6c66f]">Start with what you need</p><h2 className="mt-3 text-4xl font-black tracking-[-0.06em] sm:text-5xl">Good help is closer<br className="hidden sm:block" /> than you think.</h2></div><p className="max-w-xs text-sm leading-6 text-[#b8cec0]">Browse everyday services from local professionals who care about doing the job well.</p></div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

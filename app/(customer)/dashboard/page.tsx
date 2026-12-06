@@ -20,9 +20,9 @@ export default async function DashboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-50 px-6 py-10">
+    <main className="min-h-screen bg-white px-6 py-10">
       <div className="mx-auto max-w-5xl">
-        <header className="flex items-center justify-between gap-4">
+        <header className="flex items-center justify-between gap-4" id="profile">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">
               Fixora Dehradun
@@ -34,7 +34,7 @@ export default async function DashboardPage() {
           <SignOutButton />
         </header>
 
-        <section className="mt-10 grid gap-4 sm:grid-cols-3">
+        <section className="mt-10 grid gap-4 sm:grid-cols-3" id="bookings">
           <div className="rounded-xl border border-zinc-200 bg-white p-5">
             <p className="text-sm font-medium text-zinc-500">Signed in as</p>
             <p className="mt-2 truncate text-sm text-zinc-950">{user.email}</p>
@@ -49,7 +49,7 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        <section className="mt-8 rounded-xl border border-dashed border-zinc-300 bg-white p-8 text-center">
+        <section className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center" id="settings">
           <h2 className="text-lg font-semibold text-zinc-950">
             Your local services will appear here
           </h2>
