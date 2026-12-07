@@ -63,29 +63,38 @@ export async function POST(request: Request, context: ActionRouteContext) {
       );
     }
 
-    const [{ data: profile, error: profileError }, { data: booking, error: bookingError }] =
-      await Promise.all([
-        supabase.from("profiles").select("role").eq("id", userData.user.id).maybeSingle(),
-        supabase
-          .from("bookings")
-          .select("id, status, customer_id, provider_id")
-          .eq("id", id)
-          .maybeSingle(),
-      ]);
-
-    if (profileError || !profile) {
-      return NextResponse.json({ error: "User profile not found." }, { status: 403 });
-    }
+    const { data: booking, error: bookingError } = await supabase
+      .from("bookings")
+      .select("id, status, customer_id, provider_id")
+      .eq("id", id)
+      .maybeSingle();
 
     if (bookingError || !booking) {
       return NextResponse.json({ error: "Booking not found." }, { status: 404 });
     }
 
-    const role: BookingRole = profile.role === "provider" ? "provider" : "customer";
+    const isProvider = booking.provider_id === userData.user.id;
+    const isCustomer = booking.customer_id === userData.user.id;
+    let role: BookingRole | null = null;
+
+    if (isProvider) {
+      const { data: provider, error: providerError } = await supabase
+        .from("provider_profiles")
+        .select("verification_status")
+        .eq("id", userData.user.id)
+        .maybeSingle();
+
+      if (providerError || provider?.verification_status !== "verified") {
+        return NextResponse.json({ error: "Provider verification is required for this action." }, { status: 403 });
+      }
+
+      role = "provider";
+    } else if (isCustomer) {
+      role = "customer";
+    }
 
     if (
-      (role === "customer" && booking.customer_id !== userData.user.id) ||
-      (role === "provider" && booking.provider_id !== userData.user.id) ||
+      !role ||
       !isBookingStatus(booking.status) ||
       !canTransition(booking.status, body.action, role)
     ) {

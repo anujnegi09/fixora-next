@@ -4,7 +4,14 @@ import { createClient } from "@/lib/supabase/server";
 
 type ProviderProfileRequest = {
   bio?: unknown;
+  serviceAreaAddress?: unknown;
+  latitude?: unknown;
+  longitude?: unknown;
 };
+
+function isCoordinate(value: unknown, min: number, max: number): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
+}
 
 async function getAuthenticatedUser() {
   const supabase = await createClient();
@@ -27,7 +34,7 @@ export async function GET() {
 
     const { data, error } = await supabase
       .from("provider_profiles")
-      .select("id, verification_status, verification_reason, bio, rating_average, rating_count, created_at, updated_at")
+      .select("id, verification_status, verification_reason, bio, service_area_address, rating_average, rating_count, created_at, updated_at")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -59,6 +66,14 @@ export async function POST(request: Request) {
     );
   }
 
+  const hasLocation = typeof body.serviceAreaAddress === "string" && body.serviceAreaAddress.trim().length > 0;
+  const hasCoordinates = body.latitude !== undefined || body.longitude !== undefined;
+  const latitude = isCoordinate(body.latitude, -90, 90) ? body.latitude : undefined;
+  const longitude = isCoordinate(body.longitude, -180, 180) ? body.longitude : undefined;
+  if (hasCoordinates && (latitude === undefined || longitude === undefined)) {
+    return NextResponse.json({ error: "Choose a valid service location on the map." }, { status: 400 });
+  }
+
   try {
     const { supabase, user } = await getAuthenticatedUser();
 
@@ -79,14 +94,14 @@ export async function POST(request: Request) {
     const result = existing
       ? await supabase
           .from("provider_profiles")
-          .update({ bio })
+          .update({ bio, ...(hasLocation ? { service_area_address: body.serviceAreaAddress, ...(hasCoordinates ? { service_area_location: `POINT(${longitude} ${latitude})` } : {}) } : {}) })
           .eq("id", user.id)
-          .select("id, verification_status, verification_reason, bio, rating_average, rating_count, updated_at")
+          .select("id, verification_status, verification_reason, bio, service_area_address, rating_average, rating_count, updated_at")
           .single()
       : await supabase
           .from("provider_profiles")
-          .insert({ id: user.id, bio })
-          .select("id, verification_status, verification_reason, bio, rating_average, rating_count, created_at, updated_at")
+          .insert({ id: user.id, bio, ...(hasLocation ? { service_area_address: body.serviceAreaAddress, ...(hasCoordinates ? { service_area_location: `POINT(${longitude} ${latitude})` } : {}) } : {}) })
+          .select("id, verification_status, verification_reason, bio, service_area_address, rating_average, rating_count, created_at, updated_at")
           .single();
 
     if (result.error) {
