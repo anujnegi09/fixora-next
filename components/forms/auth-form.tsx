@@ -114,6 +114,7 @@ export function AuthForm({ next }: AuthFormProps) {
       <div className="grid grid-cols-2 gap-3">
         {(["google", "github"] as const).map((provider) => (
           <form action={oauthAction} key={provider}>
+            
             <input name="next" type="hidden" value={next} />
             <input name="provider" type="hidden" value={provider} />
             <button
